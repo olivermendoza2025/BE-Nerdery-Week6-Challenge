@@ -1,0 +1,271 @@
+# Custom scalar types
+scalar DateTime
+
+# User roles for access control
+enum UserRole {
+  MANAGER
+  CLIENT
+}
+
+# Possible states for an order
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+# Product visibility status
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+# Auth inputs
+input SignUpInput {
+  firstName: String!
+  lastName: String!
+  email: String!
+  password: String!
+  role: UserRole
+}
+
+input SignInInput {
+  email: String!
+  password: String!
+}
+
+input ForgotPasswordInput {
+  email: String!
+}
+
+input ResetPasswordInput {
+  token: String!
+  newPassword: String!
+}
+
+# Category inputs
+input CreateCategoryInput {
+  name: String!
+}
+
+input UpdateCategoryInput {
+  name: String!
+}
+
+# Product inputs
+input CreateProductInput {
+  name: String!
+  description: String
+  price: Float!
+  categoryId: String!
+  status: ProductStatus
+}
+
+input UpdateProductInput {
+  name: String
+  description: String
+  price: Float
+  categoryId: String
+  status: ProductStatus
+}
+
+# Product variant inputs
+input CreateProductVariantInput {
+  productId: String!
+  size: String!
+  color: String!
+  stock: Int!
+}
+
+input UpdateProductVariantInput {
+  size: String
+  color: String
+  stock: Int
+}
+
+# Product image input
+input CreateProductImageInput {
+  productId: String!
+  imageUrl: String!
+}
+
+# Cart inputs
+input AddToCartInput {
+  variantId: String!
+  quantity: Int!
+}
+
+input UpdateCartItemInput {
+  quantity: Int!
+}
+
+# Order/Checkout inputs
+input CheckoutInput {
+  stripePaymentMethodId: String!
+}
+
+# Product like input
+input LikeProductInput {
+  productId: String!
+}
+
+# Auth response type
+type AuthResponse {
+  token: String!
+  user: User!
+}
+
+# User type
+type User {
+  id: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+  role: UserRole!
+  cart: Cart
+  orders: [Order!]
+  likedProducts: [ProductLike!]
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# Category type
+type Category {
+  id: String!
+  name: String!
+  products: [Product!]
+}
+
+# Product type
+type Product {
+  id: String!
+  name: String!
+  description: String
+  price: Float!
+  category: Category!
+  variants: [ProductVariant!]
+  images: [ProductImage!]
+  creator: User!
+  isActive: Boolean!
+  likes: [ProductLike!]
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# Product variant type
+type ProductVariant {
+  id: String!
+  product: Product!
+  size: String!
+  color: String!
+  stock: Int!
+}
+
+# Product image type
+type ProductImage {
+  id: String!
+  product: Product!
+  imageUrl: String!
+}
+
+# Product like type
+type ProductLike {
+  id: String!
+  user: User!
+  product: Product!
+  createdAt: DateTime!
+}
+
+# Cart type
+type Cart {
+  id: String!
+  user: User!
+  items: [CartItem!]
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# Cart item type
+type CartItem {
+  id: String!
+  cart: Cart!
+  variant: ProductVariant!
+  quantity: Int!
+}
+
+# Order type
+type Order {
+  id: String!
+  user: User!
+  items: [OrderItem!]
+  total: Float!
+  status: OrderStatus!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+# Order item type
+type OrderItem {
+  id: String!
+  order: Order!
+  variant: ProductVariant!
+  quantity: Int!
+  priceAtPurchase: Float!
+}
+
+# Query operations
+type Query {
+  products(
+    limit: Int = 10
+    offset: Int = 0
+    categoryId: String
+    search: String
+    minPrice: Float
+    maxPrice: Float
+  ): [Product!]!
+  
+  product(id: String!): Product
+  productVariant(id: String!): ProductVariant
+  categories: [Category!]!
+  category(id: String!): Category
+  
+  me: User
+  order(id: String!): Order
+  
+  orders: [Order!]!
+  users: [User!]!
+}
+
+# Mutation operations
+type Mutation {
+  signUp(input: SignUpInput!): AuthResponse!
+  signIn(input: SignInInput!): AuthResponse!
+  signOut: Boolean!
+  forgotPassword(input: ForgotPasswordInput!): Boolean!
+  resetPassword(input: ResetPasswordInput!): Boolean!
+  
+  createCategory(input: CreateCategoryInput!): Category!
+  updateCategory(id: String!, input: UpdateCategoryInput!): Category!
+  deleteCategory(id: String!): Boolean!
+  
+  createProduct(input: CreateProductInput!): Product!
+  updateProduct(id: String!, input: UpdateProductInput!): Product!
+  deleteProduct(id: String!): Boolean!
+  
+  createProductVariant(input: CreateProductVariantInput!): ProductVariant!
+  updateProductVariant(id: String!, input: UpdateProductVariantInput!): ProductVariant!
+  deleteProductVariant(id: String!): Boolean!
+  
+  createProductImage(input: CreateProductImageInput!): ProductImage!
+  deleteProductImage(id: String!): Boolean!
+  
+  addToCart(input: AddToCartInput!): CartItem!
+  updateCartItem(id: String!, input: UpdateCartItemInput!): CartItem!
+  removeFromCart(id: String!): Boolean!
+  clearCart: Boolean!
+  
+  checkout(input: CheckoutInput!): Order!
+  
+  likeProduct(input: LikeProductInput!): ProductLike!
+  unlikeProduct(productId: String!): Boolean!
+}
